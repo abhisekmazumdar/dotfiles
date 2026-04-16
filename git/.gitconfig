@@ -1,5 +1,7 @@
 [user]
 	name = Abhisek Mazumdar
 	email = 12195330+abhisekmazumdar@users.noreply.github.com
+[core]
+	excludesfile = ~/.gitignore_global
 [init]
 	defaultBranch = main
