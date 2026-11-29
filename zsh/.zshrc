@@ -104,3 +104,19 @@ source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 ### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
 export PATH="/Users/horus/.rd/bin:$PATH"
 ### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)
+
+# Open an HP folder in VS Code on this Mac (Remote-SSH).
+#   hpcode            → folder of the active pane in tmux session "claude"
+#   hpcode -s work    → same, for session "work"
+#   hpcode ~/Code/x   → that path
+hpcode() {
+  local session=claude dir
+  [[ $1 == -s ]] && { session=$2; shift 2; }
+  if [[ -n $1 ]]; then
+    dir=$1
+  else
+    dir=$(ssh hp_lap "tmux display -p -t '$session' '#{pane_current_path}'") || return
+  fi
+  [[ $dir == "~"* ]] && dir="/home/abhisek${dir#\~}"
+  code --remote ssh-remote+hp_lap "$dir"
+}
