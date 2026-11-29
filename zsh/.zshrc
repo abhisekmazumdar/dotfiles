@@ -117,6 +117,13 @@ hpcode() {
   else
     dir=$(ssh hp_lap "tmux display -p -t '$session' '#{pane_current_path}'") || return
   fi
-  [[ $dir == "~"* ]] && dir="/home/abhisek${dir#\~}"
+  # Unquoted ~ is expanded by this Mac's shell to $HOME; map it to the HP's home.
+  # Relative paths are taken from the HP's home.
+  case $dir in
+    "~"*)     dir="/home/abhisek${dir#\~}" ;;
+    "$HOME"*) dir="/home/abhisek${dir#$HOME}" ;;
+    /*)       ;;
+    *)        dir="/home/abhisek/$dir" ;;
+  esac
   code --remote ssh-remote+hp_lap "$dir"
 }
