@@ -28,7 +28,13 @@ brew 'python@3.14'
 brew 'python@3.15'
 brew 'sshpass'
 brew 'trash', link: true
+brew 'powerlevel10k'
 brew 'zsh-autosuggestions'
+brew 'zsh-completions'
+brew 'zsh-history-substring-search'
+brew 'zsh-syntax-highlighting'
+brew 'fzf'
+brew 'zoxide'
 
 # Apps
 cask 'appcleaner'
@@ -60,4 +66,5 @@ cask 'zoom'
 
 # Fonts
 cask 'font-fira-code'
+cask 'font-fira-code-nerd-font'
 cask 'font-source-code-pro-for-powerline'
