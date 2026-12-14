@@ -1,3 +1,16 @@
+# direnv: load the current .envrc before instant prompt, so its messages don't trip p10k's warning.
+(( ${+commands[direnv]} )) && emulate zsh -c "$(direnv export zsh)"
+
+# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
+# Initialization code that may require console input (password prompts, [y/n]
+# confirmations, etc.) must go above this block; everything else may go below.
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
+# direnv hook goes after instant prompt (p10k README).
+(( ${+commands[direnv]} )) && emulate zsh -c "$(direnv hook zsh)"
+
 # Path to your dotfiles.
 export DOTFILES=$HOME/.dotfiles
 
@@ -73,9 +86,25 @@ ZSH_CUSTOM=$DOTFILES/zsh
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git)
+# sudo: press Esc twice to put sudo in front of the current/last command.
+# colored-man-pages: readable man pages.
+plugins=(git sudo colored-man-pages)
+
+# Extra completions (brew install zsh-completions). Must be on FPATH before omz runs compinit.
+HOMEBREW_PREFIX="${HOMEBREW_PREFIX:-/opt/homebrew}"
+FPATH="$HOMEBREW_PREFIX/share/zsh-completions:$FPATH"
 
 source $ZSH/oh-my-zsh.sh
+
+# Completion: arrow-key menu, case-insensitive, coloured like ls.
+zstyle ':completion:*' menu select
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
+zstyle ':completion:*' group-name ''
+
+# History: keep as much on disk as in memory.
+HISTSIZE=50000
+SAVEHIST=50000
 
 # User configuration
 
@@ -99,12 +128,38 @@ export NVM_DIR="$HOME/.nvm"
   [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
   [ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" 
 
-source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+# Grey inline suggestion from history, then from completions. → or End accepts, Alt/Opt+→ accepts one word.
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 ### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
 export PATH="/Users/horus/.rd/bin:$PATH"
 ### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)
 
+# Powerlevel10k prompt (brew install powerlevel10k). Run `p10k configure` to restyle.
+source $HOMEBREW_PREFIX/share/powerlevel10k/powerlevel10k.zsh-theme
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# fzf: Ctrl+R fuzzy history, Ctrl+T fuzzy file picker, Opt+C fuzzy cd. `**<Tab>` fuzzy-completes paths.
+command -v fzf >/dev/null && source <(fzf --zsh)
+
+# zoxide: `z foo` jumps to the most-used dir matching foo, `zi` picks one with fzf. Plain cd is untouched.
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+
+# Open (or reattach to) a named tmux session on hp. Default: claude
+# Uses mosh if it's installed, otherwise falls back to plain ssh.
+hp_tmux() {
+  if command -v mosh >/dev/null; then
+    mosh hp_lap -- tmux new -A -s "${1:-claude}"
+  else
+    ssh -t hp_lap "tmux new -A -s ${1:-claude}"
+  fi
+}
+# Force plain ssh (e.g. if UDP is blocked on some network)
+hp_tmux_ssh() { ssh -t hp_lap "tmux new -A -s ${1:-claude}"; }
+# List sessions running on hp (one-shot command, ssh is the right tool here)
+hp_tmux_ls() { ssh hp_lap tmux ls; }
 # Open an HP folder in VS Code on this Mac (Remote-SSH).
 #   hpcode            → folder of the active pane in tmux session "claude"
 #   hpcode -s work    → same, for session "work"
@@ -127,3 +182,13 @@ hpcode() {
   esac
   code --remote ssh-remote+hp_lap "$dir"
 }
+
+# --- Keep these last, in this order (both plugins' docs require it) ---
+# Colour the command line as you type: green = valid command, red = typo.
+source $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# Type part of a command, then ↑/↓ cycles only through history entries containing it.
+source $HOMEBREW_PREFIX/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
+bindkey '^[OA' history-substring-search-up
+bindkey '^[OB' history-substring-search-down
