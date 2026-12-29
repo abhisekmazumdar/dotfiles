@@ -4,6 +4,7 @@ brew 'bats-core' # Bash Automated Testing System
 brew 'composer'
 brew 'coreutils' # Those that come with macOS are outdated
 brew 'ddev/ddev/ddev'
+brew 'direnv' # Per-directory env vars, hooked in .zshrc
 brew 'duti' # Set default apps for file types / URL schemes
 brew 'fastfetch'
 brew 'gh'
@@ -17,6 +18,7 @@ brew 'grep'
 brew 'has'
 brew 'lazygit'
 brew 'mkcert'
+brew 'mosh' # Used by hp_tmux in .zshrc
 brew 'neovim'
 brew 'nss'
 brew 'nvm'

@@ -44,6 +44,7 @@ and serve different scripts.
 - `brew/Brewfile` — full package list (binaries, GUI casks, fonts) for real machine setup.
 - `brew/Brewfile.ci` — CLI-only subset for `ci-setup.sh`.
 - `zsh/.zshrc`, `zsh/aliases.zsh`, `zsh/path.zsh` — shell config, symlinked to `~/.zshrc` by `fresh.sh`.
+- `zsh/.p10k.zsh` — Powerlevel10k prompt config, symlinked to `~/.p10k.zsh` by `fresh.sh`.
 - `git/.gitconfig`, `git/.gitignore_global` — symlinked into `$HOME`.
 - `macos/.macos` — macOS `defaults write` preferences, sourced (not executed) by `fresh.sh` outside CI.
 

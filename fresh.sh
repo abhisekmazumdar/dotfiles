@@ -18,8 +18,9 @@ else
   echo "Xcode Command Line Tools already installed."
 fi
 
-# Check for Oh My Zsh and install if we don't have it
-if test ! $(which omz); then
+# Check for Oh My Zsh and install if we don't have it.
+# `omz` is a zsh function, not a binary, so check for the install folder instead.
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
   if [ "$IS_CI" = "true" ]; then
     RUNZSH=no CHSH=no /bin/sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/HEAD/tools/install.sh)"
   else
@@ -38,6 +39,9 @@ fi
 # Removes .zshrc from $HOME (if it exists) and symlinks the .zshrc file from the .dotfiles
 rm -f $HOME/.zshrc
 ln -sf $HOME/.dotfiles/zsh/.zshrc $HOME/.zshrc
+
+# Powerlevel10k prompt config (sourced by .zshrc). Without it, p10k starts its setup wizard.
+ln -sf $HOME/.dotfiles/zsh/.p10k.zsh $HOME/.p10k.zsh
 
 # Source the shell config (skip in CI — bash runner cannot source a zsh config)
 if [ "$IS_CI" != "true" ]; then

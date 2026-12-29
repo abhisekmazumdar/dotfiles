@@ -24,11 +24,12 @@ brew --version
 # Install CLI tools (Brewfile.ci — no GUI casks)
 echo "==> Installing Homebrew packages..."
 HOMEBREW_NO_AUTO_UPDATE=1 \
-  brew bundle --file "$DOTFILES_DIR/brew/Brewfile.ci" --no-quarantine --no-lock
+  brew bundle --file "$DOTFILES_DIR/brew/Brewfile.ci"
 
 # Symlink configs
 echo "==> Creating symlinks..."
 ln -sf "$DOTFILES_DIR/zsh/.zshrc"            "$HOME/.zshrc"
+ln -sf "$DOTFILES_DIR/zsh/.p10k.zsh"         "$HOME/.p10k.zsh"
 ln -sf "$DOTFILES_DIR/git/.gitconfig"        "$HOME/.gitconfig"
 ln -sf "$DOTFILES_DIR/git/.gitignore_global" "$HOME/.gitignore_global"
 

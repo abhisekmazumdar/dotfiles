@@ -9,7 +9,10 @@ This repository contains my personal dotfiles for setting up a new macOS machine
 * **Shell & Package Management**
   - [Oh My Zsh](https://ohmyz.sh/) for enhanced shell experience
   - [Homebrew](https://brew.sh/) for package management with Brewfile for all apps and binaries
-  - [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) for shell suggestions
+  - [Powerlevel10k](https://github.com/romkatv/powerlevel10k) prompt (config tracked in `zsh/.p10k.zsh`)
+  - [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions), [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting), [zsh-history-substring-search](https://github.com/zsh-users/zsh-history-substring-search) and [zsh-completions](https://github.com/zsh-users/zsh-completions)
+  - [fzf](https://github.com/junegunn/fzf) fuzzy history/file search and [zoxide](https://github.com/ajeetdsouza/zoxide) directory jumping
+  - [direnv](https://direnv.net/) for per-project environment variables
 
 * **Development Environment**
   - Latest Node.js LTS version via [nvm](https://github.com/nvm-sh/nvm)
@@ -59,11 +62,13 @@ The installation script will:
 
 ## Directory Structure
 
-- `brew/` - Homebrew bundle configuration (Brewfile)
-- `git/` - Git configuration files (`.gitconfig`, `.gitignore_global`)
+- `brew/` - Homebrew bundle configuration (`Brewfile`, plus the CLI-only `Brewfile.ci`)
+- `git/` - Git configuration files (`.gitconfig`, `.gitignore_global`) and `hooks/pre-commit` (gitleaks secret scan)
 - `macos/` - macOS system preferences
-- `zsh/` - Zsh configuration files (`.zshrc`, `aliases.zsh`, `path.zsh`)
+- `zsh/` - Zsh configuration files (`.zshrc`, `.p10k.zsh`, `aliases.zsh`, `path.zsh`)
 - `fresh.sh` - Main installation script
+- `test.sh` - Verifies the setup after `fresh.sh`
+- `ci-setup.sh` - Lean, non-interactive setup for debugging CI locally
 - `clone.sh` - Repository cloning script
 
 ## CI & Verification

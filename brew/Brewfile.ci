@@ -1,9 +1,12 @@
 # CI-only Brewfile — installs CLI tools only, no GUI casks, no custom taps.
-# Used by .github/workflows/test.yml in GitHub Actions.
+# Used by ci-setup.sh for local CI debugging. The GitHub Actions workflow does
+# NOT use this file: it runs fresh.sh against brew/Brewfile with casks skipped.
 
 brew "bash"
 brew "composer"
 brew "coreutils"
+brew "direnv"
+brew "fzf"
 brew "gh"
 brew "git"
 brew "gitleaks"
@@ -13,5 +16,11 @@ brew "mkcert"
 brew "nss"
 brew "nvm"
 brew "php"
-brew "pkg-config"
-brew "trash"
+brew "pkgconf"
+brew "powerlevel10k"
+brew "trash", link: true
+brew "zoxide"
+brew "zsh-autosuggestions"
+brew "zsh-completions"
+brew "zsh-history-substring-search"
+brew "zsh-syntax-highlighting"

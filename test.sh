@@ -47,6 +47,24 @@ check_command php
 check_command composer
 check_command phpcs
 check_command phpcbf
+check_command gitleaks
+check_command direnv
+check_command fzf
+check_command zoxide
+
+echo -e "\n${YELLOW}Checking zsh plugins:${NC}"
+BREW_PREFIX="$(brew --prefix 2>/dev/null || echo /opt/homebrew)"
+for f in \
+  powerlevel10k/powerlevel10k.zsh-theme \
+  zsh-autosuggestions/zsh-autosuggestions.zsh \
+  zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+  zsh-history-substring-search/zsh-history-substring-search.zsh; do
+  if [ -f "$BREW_PREFIX/share/$f" ]; then
+    echo -e "${GREEN}✓ ${f%%/*} is installed${NC}"
+  else
+    echo -e "${RED}✗ ${f%%/*} is not installed${NC}"
+  fi
+done
 
 # NVM is a shell function, not a binary — source it before checking
 echo -e "${YELLOW}Checking NVM:${NC}"
@@ -60,8 +78,16 @@ fi
 
 echo -e "\n${YELLOW}Checking symlinks:${NC}"
 check_symlink "$HOME/.zshrc"
+check_symlink "$HOME/.p10k.zsh"
 check_symlink "$HOME/.gitconfig"
 check_symlink "$HOME/.gitignore_global"
+
+echo -e "\n${YELLOW}Checking git hooks:${NC}"
+if [ "$(git -C "$HOME/.dotfiles" config core.hooksPath)" = "git/hooks" ]; then
+  echo -e "${GREEN}✓ gitleaks pre-commit hook is active${NC}"
+else
+  echo -e "${RED}✗ core.hooksPath is not set to git/hooks${NC}"
+fi
 
 echo -e "\n${YELLOW}Checking directories:${NC}"
 check_directory "$HOME/Code"
