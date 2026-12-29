@@ -100,7 +100,7 @@ export NVM_DIR="$HOME/.nvm"
 nvm install --lts
 
 # Global npm CLIs (corepack is no longer bundled with recent Node releases)
-npm install -g @googleworkspace/cli @playwright/cli ccstatusline corepack
+npm install -g @googleworkspace/cli @playwright/cli ccstatusline cf corepack
 
 # Setup phpcs & phpcbf
 composer global require drupal/coder
