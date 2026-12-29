@@ -35,8 +35,20 @@ defaults write com.apple.finder ShowStatusBar -bool true
 # Finder: show path bar
 defaults write com.apple.finder ShowPathbar -bool true
 
-# Show the ~/Library folder
-chflags nohidden ~/Library && xattr -d com.apple.FinderInfo ~/Library
+# Finder: keep folders on top when sorting by name
+defaults write com.apple.finder _FXSortFoldersFirst -bool true
+
+# Finder: new windows open in the home folder
+defaults write com.apple.finder NewWindowTarget -string "PfHm"
+defaults write com.apple.finder NewWindowTargetPath -string "file://${HOME}/"
+
+# Finder: remove items from the Trash after 30 days
+defaults write com.apple.finder FXRemoveOldTrashItems -bool true
+
+# Show the ~/Library folder (macOS updates can hide it again; re-run to fix).
+# The FinderInfo attribute isn't always present, so don't fail when it's missing.
+chflags nohidden ~/Library
+xattr -d com.apple.FinderInfo ~/Library 2>/dev/null || true
 
 # Don’t automatically rearrange Spaces based on most recent use
 defaults write com.apple.dock mru-spaces -bool false
@@ -44,15 +56,39 @@ defaults write com.apple.dock mru-spaces -bool false
 # Automatically hide and show the Dock
 defaults write com.apple.dock autohide -bool true
 
-killall Dock
+# Dock: icon size, magnification on hover, no "recent apps" section
+defaults write com.apple.dock tilesize -int 53
+defaults write com.apple.dock magnification -bool true
+defaults write com.apple.dock show-recents -bool false
 
-# Trackpad: enable tap to click for this user and for the login screen
+# Hot corners: bottom-right does nothing (macOS default is Quick Note)
+defaults write com.apple.dock wvous-br-corner -int 1
+defaults write com.apple.dock wvous-br-modifier -int 0
+
+# Dark mode
+defaults write NSGlobalDomain AppleInterfaceStyle -string "Dark"
+
+# Window tiling: no gaps between tiled windows
+defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+
+# Trackpad: enable tap to click for this user and for the login screen.
+# AppleMultitouchTrackpad is the built-in trackpad, AppleBluetoothMultitouch a Magic Trackpad.
+defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true
 defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true
 defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
 defaults write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
 
-# Set a blazingly fast keyboard repeat rate
-defaults write NSGlobalDomain KeyRepeat -int 1
-defaults write NSGlobalDomain InitialKeyRepeat -int 10
+# Trackpad: fastest tracking speed available in System Settings
+defaults write NSGlobalDomain com.apple.trackpad.scaling -float 3
+
+# Fast keyboard repeat: the fastest values System Settings offers
+defaults write NSGlobalDomain KeyRepeat -int 2
+defaults write NSGlobalDomain InitialKeyRepeat -int 15
+
+# Fn / Globe key: do nothing when pressed alone
+defaults write com.apple.HIToolbox AppleFnUsageType -int 0
+
+# Restart the apps whose settings changed
+killall Dock Finder SystemUIServer 2>/dev/null || true
 
 echo "Done. Note that some of these changes require a logout/restart to take effect."
